@@ -1,0 +1,2455 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>heyTube — Видео и Shorts</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    // Настройка цветовой палитры и шрифта Inter для тёмной темы heyTube
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            heytube: {
+              bg: '#0f0f12',
+              surface: '#18181d',
+              surfaceHover: '#222229',
+              border: '#2b2b35',
+              accent: '#ff2e55',
+              accentHover: '#e01e43',
+              text: '#f5f5f7',
+              muted: '#9a9aa6',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Базовые стили страницы и защита от горизонтального скролла */
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0f0f12;
+      color: #f5f5f7;
+      overflow-x: hidden;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f0f12;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2b2b35;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3e3e4b;
+    }
+  </style>
+</head>
+<body class="bg-heytube-bg text-heytube-text min-h-screen flex flex-col">
+  <!-- Верхняя панель навигации heyTube -->
+  <header class="sticky top-0 z-40 bg-heytube-bg/95 backdrop-blur-md border-b border-heytube-border px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 sm:gap-4">
+    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+      <button
+        id="toggleSidebarBtn"
+        type="button"
+        aria-label="Открыть или скрыть боковое меню"
+        class="p-2.5 rounded-full hover:bg-heytube-surfaceHover active:scale-95 transition text-heytube-text"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+
+      <button
+        id="logoHomeBtn"
+        type="button"
+        class="flex items-center gap-2 group focus:outline-none"
+      >
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-heytube-accent to-orange-500 flex items-center justify-center shadow-lg shadow-heytube-accent/25 group-hover:scale-105 transition">
+          <svg class="w-5 h-5 text-white fill-current ml-0.5" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+        </div>
+        <div class="flex items-baseline gap-1">
+          <span class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">heyTube</span>
+          <span class="hidden sm:inline-block text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-heytube-surface border border-heytube-border text-heytube-accent">WEB</span>
+        </div>
+      </button>
+    </div>
+
+    <!-- Строка поиска -->
+    <div class="flex-1 max-w-xl mx-1 sm:mx-4">
+      <form id="searchForm" class="flex items-center bg-heytube-surface border border-heytube-border focus-within:border-heytube-accent rounded-full overflow-hidden transition">
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Поиск в heyTube по видео и авторам..."
+          class="w-full bg-transparent px-3.5 sm:px-4 py-2 text-sm text-heytube-text placeholder-heytube-muted focus:outline-none"
+        />
+        <button
+          id="clearSearchBtn"
+          type="button"
+          title="Очистить поиск"
+          class="hidden px-2 py-1.5 text-heytube-muted hover:text-white transition"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+        <button
+          type="submit"
+          aria-label="Найти"
+          class="px-3.5 sm:px-5 py-2 bg-heytube-surfaceHover hover:bg-heytube-border text-heytube-text transition border-l border-heytube-border"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </button>
+      </form>
+    </div>
+
+    <!-- Кнопки загрузки и локального аккаунта -->
+    <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+      <button
+        id="openPublishBtn"
+        type="button"
+        class="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full bg-heytube-surface hover:bg-heytube-surfaceHover border border-heytube-border text-sm font-medium transition active:scale-95"
+      >
+        <svg class="w-4 h-4 text-heytube-accent" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        <span class="hidden md:inline">Загрузить</span>
+      </button>
+
+      <button
+        id="openAuthBtn"
+        type="button"
+        class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-heytube-surface hover:bg-heytube-surfaceHover border border-heytube-border text-xs sm:text-sm font-medium transition active:scale-95"
+      >
+        <span id="userAvatarBadge" class="w-6 h-6 rounded-full bg-gradient-to-tr from-indigo-500 via-purple-500 to-heytube-accent flex items-center justify-center font-bold text-xs text-white select-none">
+          ?
+        </span>
+        <span id="authBtnLabel" class="max-w-[110px] truncate">Войти</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Основной контейнер: боковое меню + рабочий контент -->
+  <div class="flex-1 flex relative">
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-black/60 z-30 hidden lg:hidden"></div>
+
+    <!-- Боковое меню -->
+    <aside
+      id="sidebar"
+      class="fixed lg:sticky top-[57px] left-0 z-30 h-[calc(100vh-57px)] w-64 bg-heytube-bg border-r border-heytube-border flex flex-col justify-between p-3 transition-transform duration-200 -translate-x-full lg:translate-x-0 shrink-0 overflow-y-auto"
+    >
+      <div class="space-y-1">
+        <button data-nav="home" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-heytube-surface text-white transition">
+          <svg class="w-5 h-5 text-heytube-accent" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+          </svg>
+          <span>Главная</span>
+        </button>
+
+        <button data-nav="trending" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-heytube-muted hover:bg-heytube-surface hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" />
+          </svg>
+          <span>Популярное</span>
+        </button>
+
+        <button data-nav="shorts" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-heytube-muted hover:bg-heytube-surface hover:text-white transition">
+          <svg class="w-5 h-5 text-heytube-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          <span>Shorts</span>
+          <span id="shortsCountBadge" class="ml-auto text-xs px-2 py-0.5 rounded-full bg-heytube-surfaceHover text-heytube-text">0</span>
+        </button>
+
+        <button data-nav="subscriptions" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-heytube-muted hover:bg-heytube-surface hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          <span>Подписки</span>
+          <span id="subCountBadge" class="ml-auto text-xs px-2 py-0.5 rounded-full bg-heytube-surfaceHover text-heytube-text">0</span>
+        </button>
+
+        <button data-nav="liked" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-heytube-muted hover:bg-heytube-surface hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5" />
+          </svg>
+          <span>Понравившиеся</span>
+          <span id="likedCountBadge" class="ml-auto text-xs px-2 py-0.5 rounded-full bg-heytube-surfaceHover text-heytube-text">0</span>
+        </button>
+
+        <button data-nav="account" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-heytube-muted hover:bg-heytube-surface hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Аккаунт</span>
+        </button>
+
+        <div class="my-3 border-t border-heytube-border"></div>
+
+        <div class="px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-heytube-muted">
+          Каналы авторов
+        </div>
+        <div id="channelsSidebarList" class="space-y-1"></div>
+      </div>
+
+      <!-- Статус текущего локального профиля -->
+      <div class="pt-4 mt-4 border-t border-heytube-border px-2 text-xs text-heytube-muted space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span id="currentUserStatus" class="font-semibold text-heytube-text truncate">Гость</span>
+          <span class="shrink-0">heyTube</span>
+        </div>
+        <button
+          id="sidebarAuthActionBtn"
+          type="button"
+          class="w-full py-2 px-3 rounded-lg bg-heytube-surface hover:bg-heytube-surfaceHover border border-heytube-border text-white text-xs font-medium transition"
+        >
+          Регистрация / Вход
+        </button>
+      </div>
+    </aside>
+
+    <!-- Главная область контента -->
+    <main class="flex-1 min-w-0 p-3 sm:p-5 lg:p-6">
+      <!-- Панель категорий -->
+      <div id="categoryBarWrapper" class="mb-5">
+        <div id="categoryBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+
+      <!-- Заголовок текущего раздела -->
+      <div id="sectionHeader" class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 id="sectionTitle" class="text-lg sm:text-xl font-bold text-white">Лента видео heyTube</h1>
+          <p id="sectionSubtitle" class="text-xs sm:text-sm text-heytube-muted"></p>
+        </div>
+        <button
+          id="resetFilterBtn"
+          type="button"
+          class="hidden text-xs font-medium px-3 py-1.5 rounded-full bg-heytube-surface hover:bg-heytube-surfaceHover border border-heytube-border text-heytube-text transition"
+        >
+          Сбросить фильтр
+        </button>
+      </div>
+
+      <!-- 1. Лента видео -->
+      <section id="feedView">
+        <div id="videoGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-x-4 gap-y-7"></div>
+
+        <div id="emptyState" class="hidden text-center py-16 px-4 bg-heytube-surface/50 border border-heytube-border rounded-2xl">
+          <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-heytube-surface flex items-center justify-center text-heytube-muted">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <h3 id="emptyStateTitle" class="text-base font-semibold text-white mb-1">Видео пока нет</h3>
+          <p id="emptyStateDesc" class="text-sm text-heytube-muted mb-5 max-w-md mx-auto">
+            Загрузите видеофайл с вашего устройства или укажите прямую ссылку, чтобы добавить ролик в heyTube.
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-2.5">
+            <button
+              id="emptyUploadBtn"
+              type="button"
+              class="px-4 py-2 rounded-full bg-heytube-accent hover:bg-heytube-accentHover text-white text-sm font-medium transition"
+            >
+              Загрузить видео
+            </button>
+            <button
+              id="emptyResetBtn"
+              type="button"
+              class="px-4 py-2 rounded-full bg-heytube-surface hover:bg-heytube-surfaceHover border border-heytube-border text-white text-sm font-medium transition"
+            >
+              Сбросить фильтры
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Вертикальный раздел Shorts (9:16) -->
+      <section id="shortsView" class="hidden">
+        <div id="shortsEmptyState" class="hidden text-center py-16 px-4 bg-heytube-surface/50 border border-heytube-border rounded-2xl max-w-xl mx-auto">
+          <h3 class="text-base font-semibold text-white mb-1">Shorts пока нет</h3>
+          <p class="text-sm text-heytube-muted mb-5">
+            Загрузите видео с устройства и отметьте «Опубликовать как Short (9:16)», чтобы смотреть ролики в вертикальном плеере heyTube.
+          </p>
+          <button
+            id="shortsEmptyUploadBtn"
+            type="button"
+            class="px-4 py-2 rounded-full bg-heytube-accent hover:bg-heytube-accentHover text-white text-sm font-medium transition"
+          >
+            Создать Short
+          </button>
+        </div>
+
+        <div id="shortsPlayerStage" class="hidden flex flex-col items-center">
+          <div class="w-full max-w-[430px] flex items-center justify-between mb-3 px-1 text-xs text-heytube-muted">
+            <span id="shortCounterText" class="font-semibold text-white">Short 1 из 1</span>
+            <div class="flex items-center gap-1.5">
+              <button
+                id="prevShortBtn"
+                type="button"
+                class="px-3 py-1.5 rounded-full bg-heytube-surface hover:bg-heytube-surfaceHover border border-heytube-border text-white font-medium transition"
+              >
+                ↑ Назад
+              </button>
+              <button
+                id="nextShortBtn"
+                type="button"
+                class="px-3 py-1.5 rounded-full bg-heytube-surface hover:bg-heytube-surfaceHover border border-heytube-border text-white font-medium transition"
+              >
+                ↓ Следующий
+              </button>
+            </div>
+          </div>
+
+          <div
+            id="shortSwipeContainer"
+            class="relative w-full max-w-[430px] aspect-[9/16] max-h-[78vh] rounded-3xl overflow-hidden bg-black border border-heytube-border shadow-2xl select-none"
+          >
+            <video
+              id="shortVideoPlayer"
+              playsinline
+              loop
+              controls
+              class="w-full h-full object-contain bg-black"
+            ></video>
+
+            <div class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-4 pr-16">
+              <div class="flex items-center gap-2 mb-1.5">
+                <span id="shortAuthorAvatar" class="w-8 h-8 rounded-full bg-gradient-to-tr from-heytube-accent to-purple-600 flex items-center justify-center text-xs font-bold text-white shrink-0">
+                  A
+                </span>
+                <span id="shortAuthorName" class="text-sm font-bold text-white truncate"></span>
+                <span id="shortStorageBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-white/15 text-white/85"></span>
+              </div>
+              <h3 id="shortTitleText" class="text-sm font-semibold text-white line-clamp-2"></h3>
+              <p id="shortDescText" class="text-xs text-white/75 line-clamp-2 mt-0.5"></p>
+            </div>
+
+            <div class="absolute right-2.5 bottom-5 flex flex-col items-center gap-3 z-10">
+              <button
+                id="shortLikeBtn"
+                type="button"
+                class="w-11 h-11 rounded-full bg-heytube-surface/90 hover:bg-heytube-surfaceHover border border-heytube-border flex flex-col items-center justify-center text-white transition active:scale-95"
+                title="Нравится"
+              >
+                <span class="text-sm leading-none">♥</span>
+                <span id="shortLikeCount" class="text-[10px] font-semibold mt-0.5">0</span>
+              </button>
+
+              <button
+                id="shortCommentToggleBtn"
+                type="button"
+                class="w-11 h-11 rounded-full bg-heytube-surface/90 hover:bg-heytube-surfaceHover border border-heytube-border flex flex-col items-center justify-center text-white transition active:scale-95"
+                title="Комментарии"
+              >
+                <span class="text-xs leading-none">💬</span>
+                <span id="shortCommentCount" class="text-[10px] font-semibold mt-0.5">0</span>
+              </button>
+
+              <button
+                id="shortDeleteBtn"
+                type="button"
+                class="w-11 h-11 rounded-full bg-heytube-surface/90 hover:bg-rose-600/80 border border-heytube-border flex items-center justify-center text-xs text-white transition active:scale-95"
+                title="Удалить Short"
+              >
+                ✕
+              </button>
+            </div>
+
+            <!-- Выдвижной блок комментариев к Short -->
+            <div id="shortCommentsDrawer" class="hidden absolute inset-x-0 bottom-0 z-20 bg-heytube-surface/98 border-t border-heytube-border p-4 max-h-[65%] flex flex-col rounded-t-3xl">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-white">Комментарии к Short</span>
+                <button id="closeShortCommentsBtn" type="button" class="text-xs text-heytube-muted hover:text-white px-2 py-1">Закрыть</button>
+              </div>
+              <div id="shortCommentsList" class="flex-1 overflow-y-auto space-y-2 mb-2.5 text-xs"></div>
+              <form id="shortCommentForm" class="flex gap-2">
+                <input
+                  id="shortCommentInput"
+                  type="text"
+                  placeholder="Написать комментарий..."
+                  class="flex-1 bg-heytube-bg border border-heytube-border rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-heytube-accent"
+                />
+                <button type="submit" class="px-3 py-1.5 rounded-xl bg-heytube-accent text-white text-xs font-semibold">Отправить</button>
+              </form>
+            </div>
+          </div>
+
+          <p id="shortErrorBanner" class="hidden mt-3 max-w-[430px] text-xs text-rose-400 bg-rose-950/40 border border-rose-800/50 rounded-xl px-3.5 py-2"></p>
+          <div id="shortFallbackBox" class="hidden mt-2.5 max-w-[430px] w-full p-3 rounded-xl bg-heytube-surface border border-heytube-border text-xs space-y-2">
+            <p class="text-heytube-muted leading-relaxed">
+              Если браузер или WebView не декодирует кодек (например, HEVC/AV1 вместо H.264/AAC), повторите проверку, откройте файл напрямую или скачайте его.
+            </p>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="shortRetryBtn" type="button" class="px-3 py-1.5 rounded-lg bg-heytube-surfaceHover hover:bg-heytube-border text-white font-medium transition">
+                Проверить снова
+              </button>
+              <a id="shortDirectLink" href="#" target="_blank" rel="noopener noreferrer" download class="px-3 py-1.5 rounded-lg bg-heytube-accent hover:bg-heytube-accentHover text-white font-semibold transition">
+                Открыть / Скачать файл
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Вкладка локального аккаунта и подписок -->
+      <section id="accountView" class="hidden max-w-3xl space-y-5">
+        <div class="bg-heytube-surface border border-heytube-border rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-white">Локальный аккаунт heyTube</h2>
+              <p class="text-xs sm:text-sm text-heytube-muted">Профиль, лайки и подписки хранятся в localStorage вашего браузера.</p>
+            </div>
+            <button id="accountTabAuthModalBtn" type="button" class="px-4 py-2 rounded-full bg-heytube-accent hover:bg-heytube-accentHover text-white text-xs sm:text-sm font-semibold transition">
+              Управление входом
+            </button>
+          </div>
+          <div id="accountTabProfileSummary" class="p-4 rounded-xl bg-heytube-bg border border-heytube-border text-sm text-heytube-muted">
+            Вы вошли как <span class="text-white font-semibold">Гость</span>.
+          </div>
+        </div>
+
+        <div class="bg-heytube-surface border border-heytube-border rounded-2xl p-5 space-y-3">
+          <h3 class="text-base font-bold text-white">Ваши подписки на авторов</h3>
+          <div id="accountSubscriptionsList" class="flex flex-wrap gap-2 text-xs text-heytube-muted">
+            Подписок пока нет.
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Страница просмотра видео -->
+      <section id="watchView" class="hidden max-w-6xl mx-auto">
+        <button
+          id="backToFeedBtn"
+          type="button"
+          class="mb-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-heytube-surface hover:bg-heytube-surfaceHover border border-heytube-border text-xs sm:text-sm font-medium text-white transition"
+        >
+          <span>← Назад в ленту</span>
+        </button>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 space-y-4">
+            <div class="bg-black rounded-2xl overflow-hidden border border-heytube-border shadow-2xl">
+              <video
+                id="realVideoPlayer"
+                controls
+                playsinline
+                class="w-full aspect-video bg-black block"
+              ></video>
+            </div>
+
+            <div id="watchPlayerErrorBox" class="hidden p-4 rounded-xl bg-rose-950/40 border border-rose-800/60 text-xs sm:text-sm text-rose-200 space-y-2.5">
+              <p id="watchPlayerErrorText"></p>
+              <p class="text-xs text-rose-300/85">
+                Частая причина на мобильных устройствах и в WebView: видео закодировано в HEVC (H.265) или AV1 вместо универсального MP4 (H.264 + AAC) либо файл относится к прошлой сессии.
+              </p>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button id="watchRetryBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-heytube-surfaceHover hover:bg-heytube-border text-white text-xs font-semibold transition">
+                  Повторить воспроизведение
+                </button>
+                <a id="watchOpenFileLink" href="#" target="_blank" rel="noopener noreferrer" download class="px-3.5 py-1.5 rounded-full bg-heytube-accent hover:bg-heytube-accentHover text-white text-xs font-semibold transition">
+                  Открыть / Скачать файл
+                </a>
+                <button id="watchReattachFileBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-heytube-bg hover:bg-heytube-surface border border-heytube-border text-white text-xs font-medium transition">
+                  Выбрать другой файл / ссылку
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <h2 id="watchTitle" class="text-lg sm:text-xl font-bold text-white leading-snug"></h2>
+                <span id="watchStorageBadge" class="text-[11px] px-2.5 py-1 rounded-full bg-heytube-surface border border-heytube-border text-heytube-muted"></span>
+              </div>
+
+              <div class="mt-3 flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-heytube-border">
+                <div class="flex items-center gap-3">
+                  <div id="watchAuthorAvatar" class="w-10 h-10 rounded-full bg-gradient-to-tr from-heytube-accent to-purple-600 flex items-center justify-center font-bold text-white text-sm select-none">
+                    A
+                  </div>
+                  <div>
+                    <button id="watchAuthorBtn" type="button" class="text-sm font-bold text-white hover:text-heytube-accent transition text-left block"></button>
+                    <span id="watchMetaStats" class="text-xs text-heytube-muted"></span>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <button
+                    id="watchSubscribeBtn"
+                    type="button"
+                    class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white text-black hover:bg-neutral-200 transition active:scale-95"
+                  >
+                    Подписаться
+                  </button>
+
+                  <button
+                    id="watchLikeBtn"
+                    type="button"
+                    class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-heytube-surface hover:bg-heytube-surfaceHover border border-heytube-border text-xs sm:text-sm font-semibold text-white transition active:scale-95"
+                  >
+                    <span id="watchLikeIcon">♥</span>
+                    <span id="watchLikeCount">0</span>
+                  </button>
+
+                  <button
+                    id="deleteVideoBtn"
+                    type="button"
+                    class="px-3 py-2 rounded-full bg-heytube-surface hover:bg-rose-950/70 border border-heytube-border hover:border-rose-700 text-xs font-medium text-heytube-muted hover:text-rose-300 transition"
+                  >
+                    Удалить
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-heytube-surface border border-heytube-border rounded-2xl p-4 text-sm space-y-2">
+              <div class="flex flex-wrap items-center gap-2 text-xs text-heytube-muted">
+                <span id="watchCategoryTag" class="px-2.5 py-0.5 rounded-full bg-heytube-surfaceHover text-white font-medium"></span>
+                <span id="watchDateText"></span>
+                <span id="watchCodecInfoText" class="text-heytube-muted"></span>
+              </div>
+              <p id="watchDescription" class="text-heytube-text/90 whitespace-pre-line leading-relaxed"></p>
+            </div>
+
+            <div class="bg-heytube-surface border border-heytube-border rounded-2xl p-4 sm:p-5 space-y-4">
+              <h3 class="text-base font-bold text-white">
+                Комментарии (<span id="watchCommentsCount">0</span>)
+              </h3>
+
+              <form id="commentForm" class="flex items-start gap-3">
+                <div id="commentUserAvatar" class="w-9 h-9 rounded-full bg-heytube-surfaceHover border border-heytube-border flex items-center justify-center text-xs font-bold text-white shrink-0 mt-0.5">
+                  ?
+                </div>
+                <div class="flex-1 flex flex-col sm:flex-row gap-2">
+                  <input
+                    id="commentInput"
+                    type="text"
+                    placeholder="Напишите комментарий к видео..."
+                    class="flex-1 bg-heytube-bg border border-heytube-border focus:border-heytube-accent rounded-xl px-3.5 py-2 text-sm text-white placeholder-heytube-muted focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    class="px-4 py-2 rounded-xl bg-heytube-accent hover:bg-heytube-accentHover text-white text-sm font-semibold transition shrink-0"
+                  >
+                    Отправить
+                  </button>
+                </div>
+              </form>
+
+              <div id="commentsList" class="space-y-3 pt-1"></div>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-heytube-muted px-1">Другие видео в heyTube</h3>
+            <div id="relatedVideosList" class="space-y-3"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Модальное окно загрузки видео -->
+  <div id="publishModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-heytube-surface border border-heytube-border rounded-2xl w-full max-w-lg p-5 sm:p-6 shadow-2xl my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-bold text-white">Загрузить видео в heyTube</h2>
+        <button id="closePublishModalBtn" type="button" class="p-1.5 rounded-lg text-heytube-muted hover:text-white hover:bg-heytube-surfaceHover transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="publishForm" class="space-y-4">
+        <div
+          id="dropZone"
+          class="border-2 border-dashed border-heytube-border hover:border-heytube-accent rounded-2xl p-4 text-center transition bg-heytube-bg/60"
+        >
+          <input
+            id="pubVideoFile"
+            type="file"
+            accept="video/*"
+            class="hidden"
+          />
+          <p class="text-xs sm:text-sm text-heytube-text font-medium mb-1">
+            Перетащите видеофайл сюда или нажмите для выбора
+          </p>
+          <p class="text-[11px] text-heytube-muted mb-3">
+            Рекомендуется MP4 (H.264 + AAC) или WebM. Файлы до 45 МБ сохраняются в IndexedDB браузера.
+          </p>
+          <button
+            id="chooseFileBtn"
+            type="button"
+            class="px-4 py-2 rounded-full bg-heytube-surfaceHover hover:bg-heytube-border border border-heytube-border text-xs sm:text-sm font-semibold text-white transition"
+          >
+            Выбрать файл с устройства
+          </button>
+          <div id="selectedFileInfo" class="mt-2.5 text-xs text-heytube-muted break-all"></div>
+          <div id="codecCheckBadge" class="hidden mt-1.5 text-[11px] text-heytube-muted"></div>
+
+          <div id="uploadPreviewBox" class="hidden mt-3 text-left space-y-2">
+            <video id="uploadPreviewVideo" controls playsinline class="w-full max-h-52 rounded-xl bg-black border border-heytube-border"></video>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p id="uploadPreviewWarning" class="hidden text-xs text-amber-300 flex-1"></p>
+              <button
+                id="recheckPreviewBtn"
+                type="button"
+                class="px-3 py-1 rounded-lg bg-heytube-surfaceHover hover:bg-heytube-border text-[11px] font-medium text-white transition"
+              >
+                Проверить кодек снова
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-heytube-muted mb-1">Или прямая ссылка на видеофайл (опционально)</label>
+          <div class="flex gap-2">
+            <input
+              id="pubExternalUrl"
+              type="url"
+              placeholder="https://example.com/video.mp4"
+              class="flex-1 bg-heytube-bg border border-heytube-border focus:border-heytube-accent rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none"
+            />
+            <button
+              id="testExternalUrlBtn"
+              type="button"
+              class="px-3.5 py-2 rounded-xl bg-heytube-surfaceHover hover:bg-heytube-border border border-heytube-border text-xs font-semibold text-white whitespace-nowrap transition"
+            >
+              Запустить ссылку
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-heytube-muted mb-1">Название ролика *</label>
+          <input
+            id="pubTitle"
+            type="text"
+            required
+            placeholder="Например: Мой первый ролик в heyTube"
+            class="w-full bg-heytube-bg border border-heytube-border focus:border-heytube-accent rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-heytube-muted mb-1">Автор / Канал</label>
+            <input
+              id="pubChannel"
+              type="text"
+              placeholder="Ваш канал"
+              class="w-full bg-heytube-bg border border-heytube-border focus:border-heytube-accent rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-heytube-muted mb-1">Категория</label>
+            <select
+              id="pubCategory"
+              class="w-full bg-heytube-bg border border-heytube-border focus:border-heytube-accent rounded-xl px-3 py-2 text-sm text-white focus:outline-none"
+            >
+              <option value="Технологии">Технологии</option>
+              <option value="Музыка">Музыка</option>
+              <option value="Игры">Игры</option>
+              <option value="Обучение">Обучение</option>
+              <option value="Влоги">Влоги</option>
+              <option value="Юмор">Юмор</option>
+              <option value="Спорт">Спорт</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-heytube-muted mb-1">Теги (через запятую)</label>
+          <input
+            id="pubTags"
+            type="text"
+            placeholder="heyTube, shorts, видео"
+            class="w-full bg-heytube-bg border border-heytube-border focus:border-heytube-accent rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-heytube-muted mb-1">Описание</label>
+          <textarea
+            id="pubDescription"
+            rows="2"
+            placeholder="Расскажите, о чём это видео..."
+            class="w-full bg-heytube-bg border border-heytube-border focus:border-heytube-accent rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none resize-none"
+          ></textarea>
+        </div>
+
+        <label class="flex items-center gap-2.5 text-xs sm:text-sm text-heytube-text cursor-pointer select-none bg-heytube-bg/70 border border-heytube-border rounded-xl px-3.5 py-2.5">
+          <input
+            id="pubIsShort"
+            type="checkbox"
+            class="w-4 h-4 accent-[#ff2e55] rounded"
+          />
+          <span>Опубликовать как <strong>heyTube Short</strong> (вертикальный формат 9:16)</span>
+        </label>
+
+        <p id="publishErrorText" class="hidden text-xs text-rose-400"></p>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button
+            id="cancelPublishBtn"
+            type="button"
+            class="px-4 py-2 rounded-xl bg-heytube-surfaceHover hover:bg-heytube-border text-sm font-medium text-heytube-text transition"
+          >
+            Отмена
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2 rounded-xl bg-heytube-accent hover:bg-heytube-accentHover text-sm font-semibold text-white transition"
+          >
+            Опубликовать
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Модальное окно входа и регистрации в локальном аккаунте heyTube -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-heytube-surface border border-heytube-border rounded-2xl w-full max-w-md p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="authModalTitle" class="text-lg font-bold text-white">Вход в heyTube</h2>
+        <button id="closeAuthModalBtn" type="button" class="p-1.5 rounded-lg text-heytube-muted hover:text-white hover:bg-heytube-surfaceHover transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="loggedInAccountBox" class="hidden space-y-4">
+        <div class="p-4 rounded-xl bg-heytube-bg border border-heytube-border">
+          <div class="text-xs text-heytube-muted">Текущий профиль heyTube</div>
+          <div id="profileNameDisplay" class="text-base font-bold text-white mt-0.5"></div>
+          <div id="profileEmailDisplay" class="text-xs text-heytube-muted"></div>
+        </div>
+        <button
+          id="logoutBtn"
+          type="button"
+          class="w-full py-2.5 rounded-xl bg-heytube-surfaceHover hover:bg-rose-950/70 border border-heytube-border hover:border-rose-700 text-sm font-semibold text-rose-300 transition"
+        >
+          Выйти из аккаунта
+        </button>
+      </div>
+
+      <div id="authFormsWrapper">
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-heytube-bg border border-heytube-border mb-4">
+          <button id="tabLoginBtn" type="button" class="py-2 rounded-lg text-xs font-semibold bg-heytube-surface text-white transition">
+            Вход
+          </button>
+          <button id="tabRegisterBtn" type="button" class="py-2 rounded-lg text-xs font-semibold text-heytube-muted hover:text-white transition">
+            Регистрация
+          </button>
+        </div>
+
+        <form id="loginForm" class="space-y-3">
+          <div>
+            <label class="block text-xs font-medium text-heytube-muted mb-1">Email</label>
+            <input
+              id="loginEmail"
+              type="email"
+              required
+              placeholder="name@example.com"
+              class="w-full bg-heytube-bg border border-heytube-border focus:border-heytube-accent rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-heytube-muted mb-1">Пароль</label>
+            <input
+              id="loginPassword"
+              type="password"
+              required
+              placeholder="••••••••"
+              class="w-full bg-heytube-bg border border-heytube-border focus:border-heytube-accent rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none"
+            />
+          </div>
+          <p id="loginError" class="text-xs text-rose-400 hidden"></p>
+          <button
+            type="submit"
+            class="w-full py-2.5 rounded-xl bg-heytube-accent hover:bg-heytube-accentHover text-sm font-semibold text-white transition"
+          >
+            Войти
+          </button>
+        </form>
+
+        <form id="registerForm" class="space-y-3 hidden">
+          <div>
+            <label class="block text-xs font-medium text-heytube-muted mb-1">Имя или название канала</label>
+            <input
+              id="regName"
+              type="text"
+              required
+              placeholder="Например: Автор heyTube"
+              class="w-full bg-heytube-bg border border-heytube-border focus:border-heytube-accent rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-heytube-muted mb-1">Email</label>
+            <input
+              id="regEmail"
+              type="email"
+              required
+              placeholder="name@example.com"
+              class="w-full bg-heytube-bg border border-heytube-border focus:border-heytube-accent rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-heytube-muted mb-1">Пароль (минимум 4 символа)</label>
+            <input
+              id="regPassword"
+              type="password"
+              required
+              minlength="4"
+              placeholder="••••••••"
+              class="w-full bg-heytube-bg border border-heytube-border focus:border-heytube-accent rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none"
+            />
+          </div>
+          <p id="registerError" class="text-xs text-rose-400 hidden"></p>
+          <button
+            type="submit"
+            class="w-full py-2.5 rounded-xl bg-heytube-accent hover:bg-heytube-accentHover text-sm font-semibold text-white transition"
+          >
+            Создать аккаунт
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Тост-уведомление -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-xl bg-heytube-surface border border-heytube-border text-sm text-white shadow-2xl max-w-sm">
+    <span class="w-2 h-2 rounded-full bg-heytube-accent shrink-0"></span>
+    <span id="toastMessage"></span>
+  </div>
+
+  <script>
+    // Ключи хранилища heyTube в localStorage и IndexedDB
+    const STORAGE_KEYS = {
+      USERS: 'heytube_users_v1',
+      SESSION_USER: 'heytube_session_user_v1',
+      VIDEOS_META: 'heytube_videos_meta_v1',
+      LIKED: 'heytube_liked_videos_v1',
+      SUBS: 'heytube_subscribed_channels_v1',
+    };
+
+    const IDB_CONFIG = {
+      DB_NAME: 'heytube_media_db_v1',
+      STORE_NAME: 'video_blobs',
+      MAX_PERSIST_BYTES: 45 * 1024 * 1024, // 45 МБ
+    };
+
+    const CATEGORIES = ['Все', 'Технологии', 'Музыка', 'Игры', 'Обучение', 'Влоги', 'Юмор', 'Спорт'];
+
+    const state = {
+      activeCategory: 'Все',
+      activeNav: 'home', // 'home' | 'trending' | 'shorts' | 'subscriptions' | 'liked' | 'account' | 'channel'
+      selectedChannel: null,
+      searchQuery: '',
+      currentVideoId: null,
+      currentShortIndex: 0,
+      currentUser: null,
+      users: [],
+      subscribedChannels: new Set(),
+      likedVideos: new Set(),
+      videos: [],
+      sessionBlobUrls: new Map(), // videoId -> blobUrl
+    };
+
+    let pendingUploadFile = null;
+    let pendingUploadPreviewUrl = null;
+    let toastTimer = null;
+
+    // Выводит короткое уведомление
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toastMessage');
+      msgEl.textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3200);
+    }
+
+    // Форматирование просмотров и размеров файлов
+    function formatViews(num) {
+      const n = Number(num) || 0;
+      if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace('.', ',')} млн просмотров`;
+      if (n >= 1_000) return `${(n / 1_000).toFixed(1).replace('.', ',')} тыс. просмотров`;
+      return `${n} ${pluralize(n, 'просмотр', 'просмотра', 'просмотров')}`;
+    }
+
+    function pluralize(n, one, few, many) {
+      const mod10 = n % 10;
+      const mod100 = n % 100;
+      if (mod10 === 1 && mod100 !== 11) return one;
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return few;
+      return many;
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes <= 0) return '';
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} КБ`;
+      return `${(bytes / (1024 * 1024)).toFixed(1)} МБ`;
+    }
+
+    function formatDateRu(isoStr) {
+      try {
+        const d = new Date(isoStr);
+        if (Number.isNaN(d.getTime())) return 'Недавно';
+        return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' });
+      } catch {
+        return 'Недавно';
+      }
+    }
+
+    // Проверка поддержки MIME/кодека текущим HTML5 <video>
+    function inspectFileCodecSupport(file) {
+      if (!file) return '';
+      const probe = document.createElement('video');
+      const mime = (file.type || '').trim();
+      if (!mime) {
+        return `MIME-тип не указан (${file.name}). Браузер определит контейнер при запуске.`;
+      }
+      const canPlay = probe.canPlayType(mime);
+      if (canPlay === 'probably') {
+        return `Формат ${mime}: высокая совместимость с браузером.`;
+      }
+      if (canPlay === 'maybe') {
+        return `Формат ${mime}: частичная проверка (зависит от кодека, лучше H.264 + AAC).`;
+      }
+      return `Формат ${mime}: браузер сообщает об ограниченной/неподдерживаемой совместимости.`;
+    }
+
+    // Диагностика ошибок воспроизведения в плеере
+    function getMediaErrorMessage(mediaEl, videoObj) {
+      const err = mediaEl && mediaEl.error;
+      if (!videoObj || !videoObj.playableUrl) {
+        return 'Видеофайл был доступен только в прошлой сессии браузера или не поместился в IndexedDB. Выберите файл с устройства заново или укажите прямую ссылку.';
+      }
+      if (!err) {
+        return 'Не удалось воспроизвести видео в heyTube. Возможен неподдерживаемый кодек (например, HEVC/AV1) или ограничение WebView — попробуйте MP4 (H.264 + AAC) или WebM.';
+      }
+      switch (err.code) {
+        case MediaError.MEDIA_ERR_ABORTED:
+          return 'Воспроизведение видео было прервано.';
+        case MediaError.MEDIA_ERR_NETWORK:
+          return 'Ошибка сети или доступа при загрузке видеопотока.';
+        case MediaError.MEDIA_ERR_DECODE:
+          return 'Ошибка декодирования видеопотока: кодек (например HEVC/AV1) не поддерживается текущим браузером или WebView. Рекомендуется MP4 (H.264 + AAC).';
+        case MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED:
+          return 'Формат или кодек видео не поддерживается этим браузером/WebView (проверьте совместимость H.264/AAC или откройте файл напрямую).';
+        default:
+          return 'Ошибка воспроизведения: проверьте кодек видео (лучше H.264/AAC) или повторите проверку.';
+      }
+    }
+
+    // Обновление ссылок открытия/скачивания при сбое плеера
+    function syncFallbackActions(linkElId, sourceUrl, fileName) {
+      const linkEl = document.getElementById(linkElId);
+      if (!linkEl) return;
+      if (sourceUrl) {
+        linkEl.href = sourceUrl;
+        if (fileName) {
+          linkEl.setAttribute('download', fileName);
+        } else {
+          linkEl.removeAttribute('download');
+        }
+        linkEl.classList.remove('pointer-events-none', 'opacity-50');
+      } else {
+        linkEl.href = '#';
+        linkEl.removeAttribute('download');
+        linkEl.classList.add('pointer-events-none', 'opacity-50');
+      }
+    }
+
+    // IndexedDB для хранения локальных видеофайлов до 45 МБ
+    function openMediaDB() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) {
+          reject(new Error('IndexedDB недоступен'));
+          return;
+        }
+        const req = indexedDB.open(IDB_CONFIG.DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_CONFIG.STORE_NAME)) {
+            db.createObjectStore(IDB_CONFIG.STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error || new Error('Ошибка открытия IndexedDB'));
+      });
+    }
+
+    async function saveBlobToIDB(videoId, blob) {
+      const db = await openMediaDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_CONFIG.STORE_NAME, 'readwrite');
+        const store = tx.objectStore(IDB_CONFIG.STORE_NAME);
+        store.put(blob, videoId);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error || new Error('Ошибка сохранения файла в IndexedDB'));
+      });
+    }
+
+    async function getBlobFromIDB(videoId) {
+      try {
+        const db = await openMediaDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_CONFIG.STORE_NAME, 'readonly');
+          const store = tx.objectStore(IDB_CONFIG.STORE_NAME);
+          const req = store.get(videoId);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      } catch {
+        return null;
+      }
+    }
+
+    async function deleteBlobFromIDB(videoId) {
+      try {
+        const db = await openMediaDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_CONFIG.STORE_NAME, 'readwrite');
+          tx.objectStore(IDB_CONFIG.STORE_NAME).delete(videoId);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch {
+        // Игнорируем ошибку при удалении отсутствующего блоба
+      }
+    }
+
+    function revokeAllSessionBlobs() {
+      state.sessionBlobUrls.forEach((url) => {
+        try {
+          URL.revokeObjectURL(url);
+        } catch {}
+      });
+      state.sessionBlobUrls.clear();
+      if (pendingUploadPreviewUrl) {
+        try {
+          URL.revokeObjectURL(pendingUploadPreviewUrl);
+        } catch {}
+        pendingUploadPreviewUrl = null;
+      }
+    }
+
+    // Загрузка и сохранение пользователей, лайков, подписок и видео
+    function loadUsersFromStorage() {
+      try {
+        const rawUsers = localStorage.getItem(STORAGE_KEYS.USERS);
+        state.users = rawUsers ? JSON.parse(rawUsers) : [];
+      } catch {
+        state.users = [];
+      }
+      try {
+        const rawSession = localStorage.getItem(STORAGE_KEYS.SESSION_USER);
+        state.currentUser = rawSession ? JSON.parse(rawSession) : null;
+      } catch {
+        state.currentUser = null;
+      }
+    }
+
+    function saveUsersToStorage() {
+      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(state.users));
+      if (state.currentUser) {
+        localStorage.setItem(STORAGE_KEYS.SESSION_USER, JSON.stringify(state.currentUser));
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.SESSION_USER);
+      }
+    }
+
+    function loadInteractionsFromStorage() {
+      try {
+        const likedArr = JSON.parse(localStorage.getItem(STORAGE_KEYS.LIKED) || '[]');
+        state.likedVideos = new Set(Array.isArray(likedArr) ? likedArr : []);
+      } catch {
+        state.likedVideos = new Set();
+      }
+      try {
+        const subsArr = JSON.parse(localStorage.getItem(STORAGE_KEYS.SUBS) || '[]');
+        state.subscribedChannels = new Set(Array.isArray(subsArr) ? subsArr : []);
+      } catch {
+        state.subscribedChannels = new Set();
+      }
+    }
+
+    function saveInteractionsToStorage() {
+      localStorage.setItem(STORAGE_KEYS.LIKED, JSON.stringify(Array.from(state.likedVideos)));
+      localStorage.setItem(STORAGE_KEYS.SUBS, JSON.stringify(Array.from(state.subscribedChannels)));
+    }
+
+    function saveVideosMetaToStorage() {
+      const serializable = state.videos.map((v) => ({
+        id: v.id,
+        title: v.title,
+        channel: v.channel,
+        category: v.category,
+        tags: v.tags,
+        description: v.description,
+        isShort: Boolean(v.isShort),
+        externalUrl: v.externalUrl || '',
+        hasStoredBlob: Boolean(v.hasStoredBlob),
+        fileName: v.fileName || '',
+        fileMime: v.fileMime || '',
+        fileSize: v.fileSize || 0,
+        views: Number(v.views) || 0,
+        likes: Number(v.likes) || 0,
+        createdAt: v.createdAt,
+        comments: Array.isArray(v.comments) ? v.comments : [],
+      }));
+      localStorage.setItem(STORAGE_KEYS.VIDEOS_META, JSON.stringify(serializable));
+    }
+
+    async function loadVideosFromStorage() {
+      let metaList = [];
+      try {
+        metaList = JSON.parse(localStorage.getItem(STORAGE_KEYS.VIDEOS_META) || '[]');
+        if (!Array.isArray(metaList)) metaList = [];
+      } catch {
+        metaList = [];
+      }
+
+      const hydrated = [];
+      for (const item of metaList) {
+        let playableUrl = '';
+        let storageType = 'session-only';
+
+        if (item.hasStoredBlob) {
+          const blob = await getBlobFromIDB(item.id);
+          if (blob) {
+            playableUrl = URL.createObjectURL(blob);
+            state.sessionBlobUrls.set(item.id, playableUrl);
+            storageType = 'indexeddb';
+          } else {
+            storageType = 'missing-blob';
+          }
+        } else if (item.externalUrl) {
+          playableUrl = item.externalUrl;
+          storageType = 'external-url';
+        }
+
+        hydrated.push({
+          ...item,
+          playableUrl,
+          storageType,
+        });
+      }
+
+      state.videos = hydrated;
+    }
+
+    // Обновление бейджей и профиля
+    function updateAuthUI() {
+      const avatarBadge = document.getElementById('userAvatarBadge');
+      const authBtnLabel = document.getElementById('authBtnLabel');
+      const statusEl = document.getElementById('currentUserStatus');
+      const commentAvatar = document.getElementById('commentUserAvatar');
+      const pubChannelInput = document.getElementById('pubChannel');
+      const accSummary = document.getElementById('accountTabProfileSummary');
+      const accSubs = document.getElementById('accountSubscriptionsList');
+
+      if (state.currentUser) {
+        const initial = state.currentUser.name.charAt(0).toUpperCase();
+        avatarBadge.textContent = initial;
+        authBtnLabel.textContent = state.currentUser.name;
+        statusEl.textContent = state.currentUser.name;
+        commentAvatar.textContent = initial;
+        if (!pubChannelInput.value.trim()) {
+          pubChannelInput.value = state.currentUser.name;
+        }
+        if (accSummary) {
+          accSummary.innerHTML = `Вы вошли в heyTube как <span class="text-white font-semibold">${state.currentUser.name}</span> (${state.currentUser.email}).`;
+        }
+      } else {
+        avatarBadge.textContent = '?';
+        authBtnLabel.textContent = 'Войти';
+        statusEl.textContent = 'Гость';
+        commentAvatar.textContent = '?';
+        if (accSummary) {
+          accSummary.innerHTML = 'Вы просматриваете heyTube как <span class="text-white font-semibold">Гость</span>. Нажмите «Управление входом», чтобы зарегистрироваться или войти.';
+        }
+      }
+
+      if (accSubs) {
+        const subsArr = Array.from(state.subscribedChannels);
+        if (subsArr.length === 0) {
+          accSubs.textContent = 'Подписок пока нет.';
+        } else {
+          accSubs.innerHTML = subsArr
+            .map((ch) => `<span class="px-3 py-1 rounded-full bg-heytube-bg border border-heytube-border text-white font-medium">${ch}</span>`)
+            .join('');
+        }
+      }
+
+      const shortsTotal = state.videos.filter((v) => v.isShort).length;
+      document.getElementById('shortsCountBadge').textContent = String(shortsTotal);
+      document.getElementById('subCountBadge').textContent = String(state.subscribedChannels.size);
+      document.getElementById('likedCountBadge').textContent = String(state.likedVideos.size);
+    }
+
+    // Панель категорий
+    function renderCategories() {
+      const bar = document.getElementById('categoryBar');
+      bar.innerHTML = '';
+      CATEGORIES.forEach((cat) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isActive = state.activeCategory === cat;
+        btn.className = `px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition active:scale-95 ${
+          isActive
+            ? 'bg-white text-black font-semibold'
+            : 'bg-heytube-surface hover:bg-heytube-surfaceHover text-heytube-text border border-heytube-border'
+        }`;
+        btn.textContent = cat;
+        btn.addEventListener('click', () => {
+          state.activeCategory = cat;
+          if (state.activeNav === 'shorts' || state.activeNav === 'account') {
+            state.activeNav = 'home';
+            showFeedView();
+          }
+          renderAll();
+        });
+        bar.appendChild(btn);
+      });
+    }
+
+    // Список каналов в боковом меню
+    function renderSidebarChannels() {
+      const container = document.getElementById('channelsSidebarList');
+      const uniqueChannels = Array.from(new Set(state.videos.map((v) => v.channel).filter(Boolean)));
+
+      if (uniqueChannels.length === 0) {
+        container.innerHTML = `<div class="px-3.5 py-2 text-xs text-heytube-muted">Авторы появятся после загрузки видео</div>`;
+        return;
+      }
+
+      container.innerHTML = '';
+      uniqueChannels.forEach((channelName) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isSelected = state.activeNav === 'channel' && state.selectedChannel === channelName;
+        const isSub = state.subscribedChannels.has(channelName);
+
+        btn.className = `w-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm transition ${
+          isSelected
+            ? 'bg-heytube-surface text-white font-semibold'
+            : 'text-heytube-muted hover:bg-heytube-surface hover:text-white'
+        }`;
+        btn.innerHTML = `
+          <span class="flex items-center gap-2.5 min-w-0">
+            <span class="w-6 h-6 rounded-full bg-gradient-to-tr from-indigo-500 to-heytube-accent text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+              ${channelName.charAt(0).toUpperCase()}
+            </span>
+            <span class="truncate">${channelName}</span>
+          </span>
+          ${isSub ? '<span class="w-2 h-2 rounded-full bg-heytube-accent shrink-0" title="Вы подписаны"></span>' : ''}
+        `;
+        btn.addEventListener('click', () => {
+          state.activeNav = 'channel';
+          state.selectedChannel = channelName;
+          state.activeCategory = 'Все';
+          showFeedView();
+          renderAll();
+          closeMobileSidebar();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    // Фильтрация ленты видео
+    function getFilteredVideos() {
+      let list = [...state.videos];
+
+      if (state.activeNav === 'trending') {
+        list.sort((a, b) => (b.views || 0) - (a.views || 0));
+      } else if (state.activeNav === 'subscriptions') {
+        list = list.filter((v) => state.subscribedChannels.has(v.channel));
+      } else if (state.activeNav === 'liked') {
+        list = list.filter((v) => state.likedVideos.has(v.id));
+      } else if (state.activeNav === 'channel' && state.selectedChannel) {
+        list = list.filter((v) => v.channel === state.selectedChannel);
+      }
+
+      if (state.activeCategory !== 'Все') {
+        list = list.filter((v) => v.category === state.activeCategory);
+      }
+
+      const q = state.searchQuery.trim().toLowerCase();
+      if (q) {
+        list = list.filter((v) => {
+          const inTitle = (v.title || '').toLowerCase().includes(q);
+          const inChannel = (v.channel || '').toLowerCase().includes(q);
+          const inDesc = (v.description || '').toLowerCase().includes(q);
+          const inTags = Array.isArray(v.tags) && v.tags.some((t) => t.toLowerCase().includes(q));
+          return inTitle || inChannel || inDesc || inTags;
+        });
+      }
+
+      return list;
+    }
+
+    function updateSectionHeader(count) {
+      const titleEl = document.getElementById('sectionTitle');
+      const subEl = document.getElementById('sectionSubtitle');
+      const resetBtn = document.getElementById('resetFilterBtn');
+
+      const hasFilter =
+        state.searchQuery.trim() !== '' ||
+        state.activeCategory !== 'Все' ||
+        state.activeNav !== 'home';
+
+      resetBtn.classList.toggle('hidden', !hasFilter);
+
+      if (state.searchQuery.trim()) {
+        titleEl.textContent = `Поиск в heyTube: «${state.searchQuery.trim()}»`;
+        subEl.textContent = `Найдено: ${count}`;
+        return;
+      }
+
+      if (state.activeNav === 'shorts') {
+        titleEl.textContent = 'heyTube Shorts';
+        subEl.textContent = 'Вертикальные короткие видео (9:16)';
+      } else if (state.activeNav === 'account') {
+        titleEl.textContent = 'Аккаунт и подписки heyTube';
+        subEl.textContent = 'Локальный профиль и подписанные авторы';
+      } else if (state.activeNav === 'trending') {
+        titleEl.textContent = 'Популярное в heyTube';
+        subEl.textContent = 'Сортировка по количеству просмотров';
+      } else if (state.activeNav === 'subscriptions') {
+        titleEl.textContent = 'Подписки';
+        subEl.textContent = 'Видео от авторов, на которых вы подписаны';
+      } else if (state.activeNav === 'liked') {
+        titleEl.textContent = 'Понравившиеся';
+        subEl.textContent = 'Видео, которые вы отметили лайком';
+      } else if (state.activeNav === 'channel' && state.selectedChannel) {
+        titleEl.textContent = state.selectedChannel;
+        subEl.textContent = 'Канал автора в heyTube';
+      } else {
+        titleEl.textContent = state.activeCategory === 'Все' ? 'Лента видео heyTube' : `heyTube · ${state.activeCategory}`;
+        subEl.textContent = count > 0 ? `Доступно видео: ${count}` : 'Загрузите своё первое видео';
+      }
+    }
+
+    // Рендер карточек в сетке ленты
+    function renderVideoGrid() {
+      const grid = document.getElementById('videoGrid');
+      const emptyState = document.getElementById('emptyState');
+      const emptyTitle = document.getElementById('emptyStateTitle');
+      const emptyDesc = document.getElementById('emptyStateDesc');
+
+      const videos = getFilteredVideos();
+      updateSectionHeader(videos.length);
+      grid.innerHTML = '';
+
+      if (videos.length === 0) {
+        emptyState.classList.remove('hidden');
+        if (state.videos.length === 0) {
+          emptyTitle.textContent = 'В heyTube пока нет видео';
+          emptyDesc.textContent = 'Нажмите «Загрузить видео», чтобы выбрать видеофайл с вашего устройства или добавить прямую ссылку.';
+        } else if (state.activeNav === 'subscriptions') {
+          emptyTitle.textContent = 'В подписках пока пусто';
+          emptyDesc.textContent = 'Подпишитесь на автора на странице просмотра видео, чтобы его ролики появлялись здесь.';
+        } else if (state.activeNav === 'liked') {
+          emptyTitle.textContent = 'Нет понравившихся видео';
+          emptyDesc.textContent = 'Нажмите лайк на любом видео, чтобы сохранить его в этом разделе.';
+        } else {
+          emptyTitle.textContent = 'Ничего не найдено';
+          emptyDesc.textContent = 'Попробуйте изменить поисковый запрос или сбросить фильтры.';
+        }
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      videos.forEach((video) => {
+        const card = document.createElement('article');
+        card.className = 'group flex flex-col gap-2.5 cursor-pointer';
+
+        const statusBadge = video.isShort
+          ? 'SHORT 9:16'
+          : video.storageType === 'indexeddb'
+          ? 'ЛОКАЛЬНОЕ ВИДЕО'
+          : video.storageType === 'external-url'
+          ? 'ССЫЛКА'
+          : 'ТРЕБУЕТСЯ ФАЙЛ';
+
+        card.innerHTML = `
+          <div class="relative aspect-video w-full rounded-2xl overflow-hidden bg-heytube-surface border border-heytube-border group-hover:border-heytube-accent/60 transition">
+            ${
+              video.playableUrl
+                ? `<video src="${video.playableUrl}" preload="metadata" muted playsinline class="w-full h-full object-cover bg-black"></video>`
+                : `<div class="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-gradient-to-br from-heytube-surface to-heytube-bg">
+                     <span class="text-xs font-semibold text-amber-300 mb-1">Файл из прошлой сессии</span>
+                     <span class="text-[11px] text-heytube-muted line-clamp-1">${video.fileName || video.title}</span>
+                   </div>`
+            }
+            <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/80 text-[10px] font-bold tracking-wide text-white">
+              ${statusBadge}
+            </span>
+          </div>
+
+          <div class="flex items-start gap-3 px-0.5">
+            <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-indigo-500 via-purple-500 to-heytube-accent flex items-center justify-center text-xs font-bold text-white shrink-0 mt-0.5 select-none">
+              ${(video.channel || 'A').charAt(0).toUpperCase()}
+            </div>
+            <div class="min-w-0 flex-1">
+              <h3 class="text-sm font-semibold text-white line-clamp-2 group-hover:text-heytube-accent transition leading-snug">
+                ${video.title}
+              </h3>
+              <p class="text-xs text-heytube-muted mt-1 truncate">${video.channel || 'Автор heyTube'}</p>
+              <p class="text-xs text-heytube-muted">
+                ${formatViews(video.views)} · ${formatDateRu(video.createdAt)}
+              </p>
+            </div>
+          </div>
+        `;
+
+        card.addEventListener('click', () => openWatchView(video.id));
+        grid.appendChild(card);
+      });
+    }
+
+    // Раздел Shorts (9:16)
+    function getShortsList() {
+      return state.videos.filter((v) => Boolean(v.isShort));
+    }
+
+    function openShortsSection(startVideoId = null) {
+      pauseAllPlayers();
+      state.activeNav = 'shorts';
+      state.currentVideoId = null;
+
+      document.getElementById('feedView').classList.add('hidden');
+      document.getElementById('watchView').classList.add('hidden');
+      document.getElementById('accountView').classList.add('hidden');
+      document.getElementById('categoryBarWrapper').classList.add('hidden');
+      document.getElementById('sectionHeader').classList.remove('hidden');
+      document.getElementById('shortsView').classList.remove('hidden');
+
+      updateSectionHeader(0);
+      renderSidebarChannels();
+
+      const shorts = getShortsList();
+      const emptyBox = document.getElementById('shortsEmptyState');
+      const stageBox = document.getElementById('shortsPlayerStage');
+
+      if (shorts.length === 0) {
+        emptyBox.classList.remove('hidden');
+        stageBox.classList.add('hidden');
+        return;
+      }
+
+      emptyBox.classList.add('hidden');
+      stageBox.classList.remove('hidden');
+
+      if (startVideoId) {
+        const idx = shorts.findIndex((s) => s.id === startVideoId);
+        state.currentShortIndex = idx >= 0 ? idx : 0;
+      } else if (state.currentShortIndex >= shorts.length) {
+        state.currentShortIndex = 0;
+      }
+
+      renderCurrentShort();
+    }
+
+    function renderCurrentShort() {
+      const shorts = getShortsList();
+      if (shorts.length === 0) {
+        openShortsSection();
+        return;
+      }
+
+      if (state.currentShortIndex < 0) state.currentShortIndex = shorts.length - 1;
+      if (state.currentShortIndex >= shorts.length) state.currentShortIndex = 0;
+
+      const shortVideo = shorts[state.currentShortIndex];
+      shortVideo.views = (Number(shortVideo.views) || 0) + 1;
+      saveVideosMetaToStorage();
+      updateAuthUI();
+
+      document.getElementById('shortCounterText').textContent = `Short ${state.currentShortIndex + 1} из ${shorts.length}`;
+      document.getElementById('shortAuthorAvatar').textContent = (shortVideo.channel || 'A').charAt(0).toUpperCase();
+      document.getElementById('shortAuthorName').textContent = shortVideo.channel || 'Автор heyTube';
+      document.getElementById('shortStorageBadge').textContent = formatViews(shortVideo.views);
+      document.getElementById('shortTitleText').textContent = shortVideo.title;
+      document.getElementById('shortDescText').textContent = shortVideo.description || '';
+
+      const likeBtn = document.getElementById('shortLikeBtn');
+      const isLiked = state.likedVideos.has(shortVideo.id);
+      likeBtn.classList.toggle('border-heytube-accent', isLiked);
+      likeBtn.classList.toggle('text-heytube-accent', isLiked);
+      document.getElementById('shortLikeCount').textContent = String(shortVideo.likes || 0);
+
+      const comments = Array.isArray(shortVideo.comments) ? shortVideo.comments : [];
+      document.getElementById('shortCommentCount').textContent = String(comments.length);
+      renderShortComments(shortVideo);
+
+      const errBanner = document.getElementById('shortErrorBanner');
+      errBanner.classList.add('hidden');
+      errBanner.textContent = '';
+      document.getElementById('shortFallbackBox').classList.add('hidden');
+      syncFallbackActions('shortDirectLink', shortVideo.playableUrl || shortVideo.externalUrl, shortVideo.fileName);
+
+      const player = document.getElementById('shortVideoPlayer');
+      if (shortVideo.playableUrl) {
+        player.src = shortVideo.playableUrl;
+        player.load();
+        player.play().catch(() => {});
+      } else {
+        player.pause();
+        player.removeAttribute('src');
+        player.load();
+        errBanner.textContent = getMediaErrorMessage(player, shortVideo);
+        errBanner.classList.remove('hidden');
+        document.getElementById('shortFallbackBox').classList.remove('hidden');
+      }
+    }
+
+    function renderShortComments(shortVideo) {
+      const listEl = document.getElementById('shortCommentsList');
+      const comments = Array.isArray(shortVideo.comments) ? shortVideo.comments : [];
+      if (comments.length === 0) {
+        listEl.innerHTML = `<p class="text-heytube-muted">Комментариев пока нет.</p>`;
+        return;
+      }
+      listEl.innerHTML = comments
+        .map(
+          (c) => `
+          <div class="p-2 rounded-xl bg-heytube-bg border border-heytube-border">
+            <div class="font-semibold text-white">${c.author} <span class="text-[10px] text-heytube-muted font-normal">· ${formatDateRu(c.createdAt)}</span></div>
+            <div class="text-heytube-text/90 mt-0.5">${c.text}</div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function pauseAllPlayers() {
+      const mainPlayer = document.getElementById('realVideoPlayer');
+      const shortPlayer = document.getElementById('shortVideoPlayer');
+      if (mainPlayer) mainPlayer.pause();
+      if (shortPlayer) shortPlayer.pause();
+    }
+
+    // Экран просмотра видео
+    async function openWatchView(videoId) {
+      const video = state.videos.find((v) => v.id === videoId);
+      if (!video) return;
+
+      pauseAllPlayers();
+      state.currentVideoId = video.id;
+
+      video.views = (Number(video.views) || 0) + 1;
+      saveVideosMetaToStorage();
+      renderVideoGrid();
+
+      document.getElementById('feedView').classList.add('hidden');
+      document.getElementById('shortsView').classList.add('hidden');
+      document.getElementById('accountView').classList.add('hidden');
+      document.getElementById('categoryBarWrapper').classList.add('hidden');
+      document.getElementById('sectionHeader').classList.add('hidden');
+      document.getElementById('watchView').classList.remove('hidden');
+
+      document.getElementById('watchTitle').textContent = video.title;
+      document.getElementById('watchStorageBadge').textContent =
+        video.storageType === 'indexeddb'
+          ? `Сохранено в IndexedDB (${formatBytes(video.fileSize)})`
+          : video.storageType === 'external-url'
+          ? 'Внешняя ссылка'
+          : 'Файл из прошлой сессии';
+
+      const channelName = video.channel || 'Автор heyTube';
+      document.getElementById('watchAuthorAvatar').textContent = channelName.charAt(0).toUpperCase();
+      document.getElementById('watchAuthorBtn').textContent = channelName;
+      document.getElementById('watchMetaStats').textContent = `${formatViews(video.views)} · ${formatDateRu(video.createdAt)}`;
+      document.getElementById('watchCategoryTag').textContent = video.category || 'Видео';
+      document.getElementById('watchDateText').textContent = `Опубликовано ${formatDateRu(video.createdAt)}`;
+      document.getElementById('watchCodecInfoText').textContent = video.fileMime ? `Тип: ${video.fileMime}` : '';
+      document.getElementById('watchDescription').textContent = video.description || 'Описание не указано.';
+
+      updateWatchButtons(video);
+      renderComments(video);
+      renderRelatedVideos(video.id);
+
+      const errBox = document.getElementById('watchPlayerErrorBox');
+      const errText = document.getElementById('watchPlayerErrorText');
+      errBox.classList.add('hidden');
+      errText.textContent = '';
+      syncFallbackActions('watchOpenFileLink', video.playableUrl || video.externalUrl, video.fileName);
+
+      const player = document.getElementById('realVideoPlayer');
+      if (video.playableUrl) {
+        player.src = video.playableUrl;
+        player.load();
+        player.play().catch(() => {});
+      } else {
+        player.removeAttribute('src');
+        player.load();
+        errText.textContent = getMediaErrorMessage(player, video);
+        errBox.classList.remove('hidden');
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateWatchButtons(video) {
+      const subBtn = document.getElementById('watchSubscribeBtn');
+      const isSub = state.subscribedChannels.has(video.channel);
+      subBtn.textContent = isSub ? 'Вы подписаны' : 'Подписаться';
+      subBtn.className = isSub
+        ? 'px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-heytube-surfaceHover text-white border border-heytube-border transition active:scale-95'
+        : 'px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white text-black hover:bg-neutral-200 transition active:scale-95';
+
+      const likeBtn = document.getElementById('watchLikeBtn');
+      const isLiked = state.likedVideos.has(video.id);
+      likeBtn.classList.toggle('border-heytube-accent', isLiked);
+      likeBtn.classList.toggle('text-heytube-accent', isLiked);
+      document.getElementById('watchLikeCount').textContent = String(video.likes || 0);
+    }
+
+    function renderComments(video) {
+      const list = document.getElementById('commentsList');
+      const comments = Array.isArray(video.comments) ? video.comments : [];
+      document.getElementById('watchCommentsCount').textContent = String(comments.length);
+
+      if (comments.length === 0) {
+        list.innerHTML = `<p class="text-sm text-heytube-muted">Пока нет комментариев. Напишите первым!</p>`;
+        return;
+      }
+
+      list.innerHTML = comments
+        .map(
+          (c) => `
+          <div class="flex items-start gap-3 p-3 rounded-xl bg-heytube-bg border border-heytube-border">
+            <div class="w-8 h-8 rounded-full bg-heytube-surfaceHover flex items-center justify-center text-xs font-bold text-white shrink-0">
+              ${(c.author || 'Г').charAt(0).toUpperCase()}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 text-xs">
+                <span class="font-semibold text-white">${c.author}</span>
+                <span class="text-heytube-muted">${formatDateRu(c.createdAt)}</span>
+              </div>
+              <p class="text-sm text-heytube-text/90 mt-1 break-words">${c.text}</p>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function renderRelatedVideos(currentId) {
+      const container = document.getElementById('relatedVideosList');
+      const others = state.videos.filter((v) => v.id !== currentId).slice(0, 8);
+      if (others.length === 0) {
+        container.innerHTML = `<p class="text-xs text-heytube-muted px-1">Других видео пока нет.</p>`;
+        return;
+      }
+      container.innerHTML = '';
+      others.forEach((v) => {
+        const row = document.createElement('div');
+        row.className = 'flex gap-2.5 p-2 rounded-xl bg-heytube-surface/60 hover:bg-heytube-surface border border-heytube-border cursor-pointer transition';
+        row.innerHTML = `
+          <div class="w-32 aspect-video rounded-lg overflow-hidden bg-black shrink-0 flex items-center justify-center">
+            ${
+              v.playableUrl
+                ? `<video src="${v.playableUrl}" preload="metadata" muted playsinline class="w-full h-full object-cover"></video>`
+                : `<span class="text-[10px] text-heytube-muted px-1 text-center">Файл</span>`
+            }
+          </div>
+          <div class="min-w-0 flex-1">
+            <h4 class="text-xs font-semibold text-white line-clamp-2">${v.title}</h4>
+            <p class="text-[11px] text-heytube-muted mt-1 truncate">${v.channel}</p>
+            <p class="text-[11px] text-heytube-muted">${formatViews(v.views)}</p>
+          </div>
+        `;
+        row.addEventListener('click', () => openWatchView(v.id));
+        container.appendChild(row);
+      });
+    }
+
+    function showFeedView() {
+      pauseAllPlayers();
+      state.currentVideoId = null;
+      document.getElementById('watchView').classList.add('hidden');
+      document.getElementById('shortsView').classList.add('hidden');
+      document.getElementById('accountView').classList.add('hidden');
+      document.getElementById('feedView').classList.remove('hidden');
+      document.getElementById('categoryBarWrapper').classList.remove('hidden');
+      document.getElementById('sectionHeader').classList.remove('hidden');
+    }
+
+    function openAccountSection() {
+      pauseAllPlayers();
+      state.activeNav = 'account';
+      state.currentVideoId = null;
+      document.getElementById('watchView').classList.add('hidden');
+      document.getElementById('shortsView').classList.add('hidden');
+      document.getElementById('feedView').classList.add('hidden');
+      document.getElementById('categoryBarWrapper').classList.add('hidden');
+      document.getElementById('sectionHeader').classList.remove('hidden');
+      document.getElementById('accountView').classList.remove('hidden');
+      updateSectionHeader(0);
+      renderSidebarChannels();
+      updateAuthUI();
+    }
+
+    // Модалка входа и регистрации
+    function openAuthModal() {
+      const modal = document.getElementById('authModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const loggedInBox = document.getElementById('loggedInAccountBox');
+      const formsWrapper = document.getElementById('authFormsWrapper');
+      const modalTitle = document.getElementById('authModalTitle');
+
+      if (state.currentUser) {
+        modalTitle.textContent = 'Аккаунт heyTube';
+        loggedInBox.classList.remove('hidden');
+        formsWrapper.classList.add('hidden');
+        document.getElementById('profileNameDisplay').textContent = state.currentUser.name;
+        document.getElementById('profileEmailDisplay').textContent = state.currentUser.email;
+      } else {
+        modalTitle.textContent = 'Вход в heyTube';
+        loggedInBox.classList.add('hidden');
+        formsWrapper.classList.remove('hidden');
+        switchAuthTab('login');
+      }
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById('authModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function switchAuthTab(tab) {
+      const tabLogin = document.getElementById('tabLoginBtn');
+      const tabReg = document.getElementById('tabRegisterBtn');
+      const loginForm = document.getElementById('loginForm');
+      const regForm = document.getElementById('registerForm');
+      const title = document.getElementById('authModalTitle');
+
+      document.getElementById('loginError').classList.add('hidden');
+      document.getElementById('registerError').classList.add('hidden');
+
+      if (tab === 'login') {
+        title.textContent = 'Вход в heyTube';
+        tabLogin.className = 'py-2 rounded-lg text-xs font-semibold bg-heytube-surface text-white transition';
+        tabReg.className = 'py-2 rounded-lg text-xs font-semibold text-heytube-muted hover:text-white transition';
+        loginForm.classList.remove('hidden');
+        regForm.classList.add('hidden');
+      } else {
+        title.textContent = 'Регистрация в heyTube';
+        tabReg.className = 'py-2 rounded-lg text-xs font-semibold bg-heytube-surface text-white transition';
+        tabLogin.className = 'py-2 rounded-lg text-xs font-semibold text-heytube-muted hover:text-white transition';
+        regForm.classList.remove('hidden');
+        loginForm.classList.add('hidden');
+      }
+    }
+
+    // Модалка загрузки видео
+    function openPublish(asShort = false) {
+      pauseAllPlayers();
+      const modal = document.getElementById('publishModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      document.getElementById('publishForm').reset();
+      document.getElementById('pubIsShort').checked = Boolean(asShort);
+      document.getElementById('publishErrorText').classList.add('hidden');
+      document.getElementById('selectedFileInfo').textContent = '';
+      document.getElementById('codecCheckBadge').classList.add('hidden');
+      document.getElementById('codecCheckBadge').textContent = '';
+      document.getElementById('uploadPreviewBox').classList.add('hidden');
+      document.getElementById('uploadPreviewWarning').classList.add('hidden');
+
+      if (state.currentUser && state.currentUser.name) {
+        document.getElementById('pubChannel').value = state.currentUser.name;
+      }
+
+      pendingUploadFile = null;
+      if (pendingUploadPreviewUrl) {
+        try {
+          URL.revokeObjectURL(pendingUploadPreviewUrl);
+        } catch {}
+        pendingUploadPreviewUrl = null;
+      }
+    }
+
+    function closePublish() {
+      const modal = document.getElementById('publishModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      const previewVideo = document.getElementById('uploadPreviewVideo');
+      if (previewVideo) {
+        previewVideo.pause();
+        previewVideo.removeAttribute('src');
+        previewVideo.load();
+      }
+    }
+
+    function handleSelectedVideoFile(file) {
+      if (!file) return;
+      if (!file.type.startsWith('video/') && !/\.(mp4|webm|mov|m4v|ogv)$/i.test(file.name)) {
+        showToast('Выберите корректный видеофайл (например, MP4 или WebM).');
+        return;
+      }
+
+      pendingUploadFile = file;
+      if (pendingUploadPreviewUrl) {
+        try {
+          URL.revokeObjectURL(pendingUploadPreviewUrl);
+        } catch {}
+      }
+      pendingUploadPreviewUrl = URL.createObjectURL(file);
+
+      const willPersist = file.size <= IDB_CONFIG.MAX_PERSIST_BYTES;
+      document.getElementById('selectedFileInfo').textContent =
+        `Файл: ${file.name} (${formatBytes(file.size)} · ${willPersist ? 'сохранится в IndexedDB' : 'только текущая сессия, >45 МБ'})`;
+
+      const codecBadge = document.getElementById('codecCheckBadge');
+      codecBadge.textContent = inspectFileCodecSupport(file);
+      codecBadge.classList.remove('hidden');
+
+      const titleInput = document.getElementById('pubTitle');
+      if (!titleInput.value.trim()) {
+        titleInput.value = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ');
+      }
+
+      const previewBox = document.getElementById('uploadPreviewBox');
+      const previewVideo = document.getElementById('uploadPreviewVideo');
+      const previewWarning = document.getElementById('uploadPreviewWarning');
+
+      previewBox.classList.remove('hidden');
+      previewWarning.classList.add('hidden');
+      previewVideo.src = pendingUploadPreviewUrl;
+      previewVideo.load();
+      previewVideo.onerror = () => {
+        previewWarning.textContent = 'Предпросмотр не запустился: проверьте кодек файла (например, HEVC/AV1 может не поддерживаться WebView/браузером; лучше MP4 H.264 + AAC). Нажмите «Проверить кодек снова» или запустите прямую ссылку.';
+        previewWarning.classList.remove('hidden');
+      };
+    }
+
+    function openMobileSidebar() {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.remove('hidden');
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.add('hidden');
+    }
+
+    function renderAll() {
+      renderCategories();
+      renderSidebarChannels();
+      if (state.activeNav === 'shorts') {
+        openShortsSection();
+      } else if (state.activeNav === 'account') {
+        openAccountSection();
+      } else {
+        renderVideoGrid();
+      }
+      updateAuthUI();
+    }
+
+    // Инициализация приложения
+    document.addEventListener('DOMContentLoaded', async () => {
+      loadUsersFromStorage();
+      loadInteractionsFromStorage();
+      await loadVideosFromStorage();
+      renderAll();
+
+      window.addEventListener('beforeunload', revokeAllSessionBlobs);
+
+      const mainPlayer = document.getElementById('realVideoPlayer');
+      mainPlayer.addEventListener('error', () => {
+        const video = state.videos.find((v) => v.id === state.currentVideoId);
+        const errBox = document.getElementById('watchPlayerErrorBox');
+        const errText = document.getElementById('watchPlayerErrorText');
+        errText.textContent = getMediaErrorMessage(mainPlayer, video);
+        syncFallbackActions('watchOpenFileLink', video && (video.playableUrl || video.externalUrl), video && video.fileName);
+        errBox.classList.remove('hidden');
+      });
+
+      document.getElementById('watchRetryBtn').addEventListener('click', () => {
+        const video = state.videos.find((v) => v.id === state.currentVideoId);
+        if (!video || !video.playableUrl) {
+          openPublish(false);
+          return;
+        }
+        document.getElementById('watchPlayerErrorBox').classList.add('hidden');
+        mainPlayer.src = video.playableUrl;
+        mainPlayer.load();
+        mainPlayer.play().catch(() => {});
+      });
+
+      document.getElementById('watchReattachFileBtn').addEventListener('click', () => {
+        openPublish(false);
+      });
+
+      const shortPlayer = document.getElementById('shortVideoPlayer');
+      shortPlayer.addEventListener('error', () => {
+        const shorts = getShortsList();
+        const currentShort = shorts[state.currentShortIndex];
+        const errBanner = document.getElementById('shortErrorBanner');
+        errBanner.textContent = getMediaErrorMessage(shortPlayer, currentShort);
+        syncFallbackActions('shortDirectLink', currentShort && (currentShort.playableUrl || currentShort.externalUrl), currentShort && currentShort.fileName);
+        errBanner.classList.remove('hidden');
+        document.getElementById('shortFallbackBox').classList.remove('hidden');
+      });
+
+      document.getElementById('shortRetryBtn').addEventListener('click', () => {
+        document.getElementById('shortErrorBanner').classList.add('hidden');
+        document.getElementById('shortFallbackBox').classList.add('hidden');
+        renderCurrentShort();
+      });
+
+      document.getElementById('toggleSidebarBtn').addEventListener('click', () => {
+        const sidebar = document.getElementById('sidebar');
+        if (window.innerWidth < 1024) {
+          if (sidebar.classList.contains('-translate-x-full')) {
+            openMobileSidebar();
+          } else {
+            closeMobileSidebar();
+          }
+        } else {
+          sidebar.classList.toggle('hidden');
+        }
+      });
+
+      document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+
+      document.getElementById('logoHomeBtn').addEventListener('click', () => {
+        state.activeNav = 'home';
+        state.selectedChannel = null;
+        state.activeCategory = 'Все';
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        document.getElementById('clearSearchBtn').classList.add('hidden');
+        showFeedView();
+        renderAll();
+      });
+
+      document.querySelectorAll('.nav-item').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nav = btn.getAttribute('data-nav');
+          closeMobileSidebar();
+          if (nav === 'shorts') {
+            openShortsSection();
+            return;
+          }
+          if (nav === 'account') {
+            openAccountSection();
+            return;
+          }
+          state.activeNav = nav;
+          state.selectedChannel = null;
+          if (nav === 'home' || nav === 'trending') {
+            state.activeCategory = 'Все';
+          }
+          showFeedView();
+          renderAll();
+        });
+      });
+
+      document.getElementById('accountTabAuthModalBtn').addEventListener('click', openAuthModal);
+
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+      document.getElementById('searchForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.searchQuery = searchInput.value;
+        if (state.activeNav === 'shorts' || state.activeNav === 'account') {
+          state.activeNav = 'home';
+          showFeedView();
+        }
+        renderAll();
+      });
+
+      searchInput.addEventListener('input', () => {
+        state.searchQuery = searchInput.value;
+        clearSearchBtn.classList.toggle('hidden', searchInput.value.trim() === '');
+        if (state.activeNav === 'shorts' || state.activeNav === 'account') {
+          state.activeNav = 'home';
+          showFeedView();
+        }
+        renderAll();
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        state.searchQuery = '';
+        clearSearchBtn.classList.add('hidden');
+        renderAll();
+      });
+
+      const resetActions = () => {
+        state.activeNav = 'home';
+        state.selectedChannel = null;
+        state.activeCategory = 'Все';
+        state.searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        showFeedView();
+        renderAll();
+      };
+      document.getElementById('resetFilterBtn').addEventListener('click', resetActions);
+      document.getElementById('emptyResetBtn').addEventListener('click', resetActions);
+
+      document.getElementById('openPublishBtn').addEventListener('click', () => openPublish(false));
+      document.getElementById('emptyUploadBtn').addEventListener('click', () => openPublish(false));
+      document.getElementById('shortsEmptyUploadBtn').addEventListener('click', () => openPublish(true));
+      document.getElementById('closePublishModalBtn').addEventListener('click', closePublish);
+      document.getElementById('cancelPublishBtn').addEventListener('click', closePublish);
+
+      const fileInput = document.getElementById('pubVideoFile');
+      const dropZone = document.getElementById('dropZone');
+      const previewVideo = document.getElementById('uploadPreviewVideo');
+      const previewWarning = document.getElementById('uploadPreviewWarning');
+
+      document.getElementById('chooseFileBtn').addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        handleSelectedVideoFile(file);
+      });
+
+      document.getElementById('recheckPreviewBtn').addEventListener('click', () => {
+        if (!previewVideo.src) return;
+        previewWarning.classList.add('hidden');
+        previewVideo.load();
+        previewVideo.play().catch(() => {});
+      });
+
+      document.getElementById('testExternalUrlBtn').addEventListener('click', () => {
+        const rawUrl = document.getElementById('pubExternalUrl').value.trim();
+        if (!rawUrl) {
+          previewWarning.textContent = 'Введите прямую ссылку на видеофайл для проверки воспроизведения.';
+          previewWarning.classList.remove('hidden');
+          return;
+        }
+        document.getElementById('uploadPreviewBox').classList.remove('hidden');
+        previewWarning.classList.add('hidden');
+        previewVideo.src = rawUrl;
+        previewVideo.load();
+        previewVideo.play().catch(() => {});
+      });
+
+      dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('border-heytube-accent');
+      });
+      dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('border-heytube-accent');
+      });
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('border-heytube-accent');
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        handleSelectedVideoFile(file);
+      });
+
+      document.getElementById('publishForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('publishErrorText');
+        errEl.classList.add('hidden');
+
+        const title = document.getElementById('pubTitle').value.trim();
+        const channel =
+          document.getElementById('pubChannel').value.trim() ||
+          (state.currentUser ? state.currentUser.name : 'Автор heyTube');
+        const category = document.getElementById('pubCategory').value;
+        const tagsRaw = document.getElementById('pubTags').value.trim();
+        const description = document.getElementById('pubDescription').value.trim();
+        const externalUrl = document.getElementById('pubExternalUrl').value.trim();
+        const isShort = document.getElementById('pubIsShort').checked;
+
+        if (!title) {
+          errEl.textContent = 'Введите название ролика.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        if (!pendingUploadFile && !externalUrl) {
+          errEl.textContent = 'Выберите видеофайл с устройства или укажите прямую ссылку.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        const videoId = `ht_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        let playableUrl = '';
+        let hasStoredBlob = false;
+        let storageType = 'external-url';
+        let fileName = '';
+        let fileMime = '';
+        let fileSize = 0;
+
+        if (pendingUploadFile) {
+          fileName = pendingUploadFile.name;
+          fileMime = pendingUploadFile.type || 'video/mp4';
+          fileSize = pendingUploadFile.size || 0;
+
+          if (pendingUploadFile.size <= IDB_CONFIG.MAX_PERSIST_BYTES) {
+            try {
+              await saveBlobToIDB(videoId, pendingUploadFile);
+              hasStoredBlob = true;
+              storageType = 'indexeddb';
+              const blob = await getBlobFromIDB(videoId);
+              playableUrl = URL.createObjectURL(blob || pendingUploadFile);
+              state.sessionBlobUrls.set(videoId, playableUrl);
+            } catch {
+              playableUrl = URL.createObjectURL(pendingUploadFile);
+              state.sessionBlobUrls.set(videoId, playableUrl);
+              storageType = 'session-only';
+              showToast('Видео доступно в текущей сессии браузера.');
+            }
+          } else {
+            playableUrl = URL.createObjectURL(pendingUploadFile);
+            state.sessionBlobUrls.set(videoId, playableUrl);
+            storageType = 'session-only';
+            showToast('Файл больше 45 МБ: воспроизводится в текущей сессии.');
+          }
+        } else if (externalUrl) {
+          playableUrl = externalUrl;
+          storageType = 'external-url';
+        }
+
+        const tags = tagsRaw
+          ? tagsRaw
+              .split(',')
+              .map((t) => t.trim().replace(/^#/, ''))
+              .filter(Boolean)
+          : [];
+
+        const newVideo = {
+          id: videoId,
+          title,
+          channel,
+          category,
+          tags,
+          description,
+          isShort,
+          externalUrl,
+          playableUrl,
+          hasStoredBlob,
+          storageType,
+          fileName,
+          fileMime,
+          fileSize,
+          views: 0,
+          likes: 0,
+          createdAt: new Date().toISOString(),
+          comments: [],
+        };
+
+        state.videos.unshift(newVideo);
+        saveVideosMetaToStorage();
+        closePublish();
+        showToast(isShort ? 'Short опубликован в heyTube!' : 'Видео опубликовано в heyTube!');
+
+        if (isShort) {
+          state.currentShortIndex = 0;
+          openShortsSection(videoId);
+        } else {
+          state.activeNav = 'home';
+          showFeedView();
+          renderAll();
+        }
+      });
+
+      document.getElementById('backToFeedBtn').addEventListener('click', () => {
+        showFeedView();
+        renderAll();
+      });
+
+      document.getElementById('watchLikeBtn').addEventListener('click', () => {
+        const video = state.videos.find((v) => v.id === state.currentVideoId);
+        if (!video) return;
+        if (state.likedVideos.has(video.id)) {
+          state.likedVideos.delete(video.id);
+          video.likes = Math.max(0, (Number(video.likes) || 0) - 1);
+        } else {
+          state.likedVideos.add(video.id);
+          video.likes = (Number(video.likes) || 0) + 1;
+        }
+        saveInteractionsToStorage();
+        saveVideosMetaToStorage();
+        updateWatchButtons(video);
+        updateAuthUI();
+      });
+
+      document.getElementById('watchSubscribeBtn').addEventListener('click', () => {
+        const video = state.videos.find((v) => v.id === state.currentVideoId);
+        if (!video || !video.channel) return;
+        if (state.subscribedChannels.has(video.channel)) {
+          state.subscribedChannels.delete(video.channel);
+          showToast(`Вы отписались от ${video.channel}`);
+        } else {
+          state.subscribedChannels.add(video.channel);
+          showToast(`Вы подписались на ${video.channel}`);
+        }
+        saveInteractionsToStorage();
+        updateWatchButtons(video);
+        renderSidebarChannels();
+        updateAuthUI();
+      });
+
+      document.getElementById('watchAuthorBtn').addEventListener('click', () => {
+        const video = state.videos.find((v) => v.id === state.currentVideoId);
+        if (!video || !video.channel) return;
+        state.activeNav = 'channel';
+        state.selectedChannel = video.channel;
+        state.activeCategory = 'Все';
+        showFeedView();
+        renderAll();
+      });
+
+      document.getElementById('deleteVideoBtn').addEventListener('click', async () => {
+        const video = state.videos.find((v) => v.id === state.currentVideoId);
+        if (!video) return;
+        const oldUrl = state.sessionBlobUrls.get(video.id);
+        if (oldUrl) {
+          try {
+            URL.revokeObjectURL(oldUrl);
+          } catch {}
+          state.sessionBlobUrls.delete(video.id);
+        }
+        await deleteBlobFromIDB(video.id);
+        state.videos = state.videos.filter((v) => v.id !== video.id);
+        state.likedVideos.delete(video.id);
+        saveInteractionsToStorage();
+        saveVideosMetaToStorage();
+        showToast('Видео удалено из heyTube');
+        showFeedView();
+        renderAll();
+      });
+
+      document.getElementById('commentForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const video = state.videos.find((v) => v.id === state.currentVideoId);
+        if (!video) return;
+        const input = document.getElementById('commentInput');
+        const text = input.value.trim();
+        if (!text) return;
+
+        if (!Array.isArray(video.comments)) video.comments = [];
+        video.comments.unshift({
+          id: `cmt_${Date.now()}`,
+          author: state.currentUser ? state.currentUser.name : 'Гость',
+          text,
+          createdAt: new Date().toISOString(),
+        });
+        input.value = '';
+        saveVideosMetaToStorage();
+        renderComments(video);
+        showToast('Комментарий добавлен');
+      });
+
+      document.getElementById('prevShortBtn').addEventListener('click', () => {
+        state.currentShortIndex -= 1;
+        renderCurrentShort();
+      });
+
+      document.getElementById('nextShortBtn').addEventListener('click', () => {
+        state.currentShortIndex += 1;
+        renderCurrentShort();
+      });
+
+      let touchStartY = 0;
+      const swipeBox = document.getElementById('shortSwipeContainer');
+      swipeBox.addEventListener(
+        'touchstart',
+        (e) => {
+          if (e.touches && e.touches[0]) {
+            touchStartY = e.touches[0].clientY;
+          }
+        },
+        { passive: true }
+      );
+      swipeBox.addEventListener(
+        'touchend',
+        (e) => {
+          if (!e.changedTouches || !e.changedTouches[0]) return;
+          const deltaY = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(deltaY) > 65) {
+            if (deltaY < 0) {
+              state.currentShortIndex += 1;
+            } else {
+              state.currentShortIndex -= 1;
+            }
+            renderCurrentShort();
+          }
+        },
+        { passive: true }
+      );
+
+      document.getElementById('shortLikeBtn').addEventListener('click', () => {
+        const shorts = getShortsList();
+        const currentShort = shorts[state.currentShortIndex];
+        if (!currentShort) return;
+        if (state.likedVideos.has(currentShort.id)) {
+          state.likedVideos.delete(currentShort.id);
+          currentShort.likes = Math.max(0, (Number(currentShort.likes) || 0) - 1);
+        } else {
+          state.likedVideos.add(currentShort.id);
+          currentShort.likes = (Number(currentShort.likes) || 0) + 1;
+        }
+        saveInteractionsToStorage();
+        saveVideosMetaToStorage();
+        renderCurrentShort();
+      });
+
+      const shortDrawer = document.getElementById('shortCommentsDrawer');
+      document.getElementById('shortCommentToggleBtn').addEventListener('click', () => {
+        shortDrawer.classList.toggle('hidden');
+      });
+      document.getElementById('closeShortCommentsBtn').addEventListener('click', () => {
+        shortDrawer.classList.add('hidden');
+      });
+
+      document.getElementById('shortCommentForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const shorts = getShortsList();
+        const currentShort = shorts[state.currentShortIndex];
+        if (!currentShort) return;
+        const input = document.getElementById('shortCommentInput');
+        const text = input.value.trim();
+        if (!text) return;
+        if (!Array.isArray(currentShort.comments)) currentShort.comments = [];
+        currentShort.comments.unshift({
+          id: `scmt_${Date.now()}`,
+          author: state.currentUser ? state.currentUser.name : 'Гость',
+          text,
+          createdAt: new Date().toISOString(),
+        });
+        input.value = '';
+        saveVideosMetaToStorage();
+        renderShortComments(currentShort);
+        document.getElementById('shortCommentCount').textContent = String(currentShort.comments.length);
+      });
+
+      document.getElementById('shortDeleteBtn').addEventListener('click', async () => {
+        const shorts = getShortsList();
+        const currentShort = shorts[state.currentShortIndex];
+        if (!currentShort) return;
+        const oldUrl = state.sessionBlobUrls.get(currentShort.id);
+        if (oldUrl) {
+          try {
+            URL.revokeObjectURL(oldUrl);
+          } catch {}
+          state.sessionBlobUrls.delete(currentShort.id);
+        }
+        await deleteBlobFromIDB(currentShort.id);
+        state.videos = state.videos.filter((v) => v.id !== currentShort.id);
+        state.likedVideos.delete(currentShort.id);
+        saveInteractionsToStorage();
+        saveVideosMetaToStorage();
+        showToast('Short удалён из heyTube');
+        renderAll();
+      });
+
+      document.getElementById('openAuthBtn').addEventListener('click', openAuthModal);
+      document.getElementById('sidebarAuthActionBtn').addEventListener('click', () => {
+        closeMobileSidebar();
+        openAuthModal();
+      });
+      document.getElementById('closeAuthModalBtn').addEventListener('click', closeAuthModal);
+      document.getElementById('tabLoginBtn').addEventListener('click', () => switchAuthTab('login'));
+      document.getElementById('tabRegisterBtn').addEventListener('click', () => switchAuthTab('register'));
+
+      document.getElementById('loginForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+        const password = document.getElementById('loginPassword').value;
+        const errEl = document.getElementById('loginError');
+
+        const found = state.users.find((u) => u.email.toLowerCase() === email && u.password === password);
+        if (!found) {
+          errEl.textContent = 'Неверный email или пароль. Если аккаунта ещё нет — перейдите во вкладку «Регистрация».';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        state.currentUser = { name: found.name, email: found.email };
+        saveUsersToStorage();
+        updateAuthUI();
+        closeAuthModal();
+        showToast(`С возвращением в heyTube, ${found.name}!`);
+      });
+
+      document.getElementById('registerForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('regName').value.trim();
+        const email = document.getElementById('regEmail').value.trim().toLowerCase();
+        const password = document.getElementById('regPassword').value;
+        const errEl = document.getElementById('registerError');
+
+        if (!name || !email || password.length < 4) {
+          errEl.textContent = 'Заполните все поля; пароль должен быть не короче 4 символов.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        const exists = state.users.some((u) => u.email.toLowerCase() === email);
+        if (exists) {
+          errEl.textContent = 'Пользователь с таким email уже зарегистрирован.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        const newUser = { name, email, password };
+        state.users.push(newUser);
+        state.currentUser = { name, email };
+        saveUsersToStorage();
+        updateAuthUI();
+        closeAuthModal();
+        showToast(`Аккаунт heyTube создан: ${name}`);
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        state.currentUser = null;
+        saveUsersToStorage();
+        updateAuthUI();
+        closeAuthModal();
+        showToast('Вы вышли из аккаунта heyTube');
+      });
+    });
+  </script>
+</body>
+</html>
